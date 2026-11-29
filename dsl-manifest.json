@@ -39,13 +39,14 @@
     "schemas/activation-journal.schema.json",
     "schemas/attempt-singleflight.schema.json",
     "schemas/update-status.schema.json",
-    "schemas/slotkit.cases.json"
+    "schemas/slotkit.cases.json",
+    "schemas/automation.cases.json"
   ],
   "artifacts": [
     {
       "path": "schemas/deployment.schema.json",
       "role": "normative-source",
-      "digest": "sha256:8f2a555b9465057df83c0e58a0bb611e4bc6593010966fb0b4cf28460105c136"
+      "digest": "sha256:1b0c55e4288c21bb6fb21ae686204d274d01fe25dccc68a2b643c42f51f5d80e"
     },
     {
       "path": "schemas/firmware-flash-policy.schema.json",
@@ -60,7 +61,7 @@
     {
       "path": "docs/DEPLOYMENT.md",
       "role": "documentation",
-      "digest": "sha256:4b32fcaa9fd59e75fa29ad062348074da68ac0d65a60e9311115a6072ec16931"
+      "digest": "sha256:8d2a8ed7e77a672cd011e1d9ed68b13447d3bed4fa8cd7b5b8cb0cd5c584b712"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -96,6 +97,11 @@
       "path": "schemas/slotkit.cases.json",
       "role": "example",
       "digest": "sha256:292ddb8a5d0239e5665647c737c33369ed8559ae2adc8a1e9be73aed48eae81b"
+    },
+    {
+      "path": "schemas/automation.cases.json",
+      "role": "example",
+      "digest": "sha256:bdbe24c409f6ea79bd0b9837aa20e8321ad32164c4d763f5830889f0985473b3"
     }
   ],
   "namespaces": [
