@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-017",
+  "summary": "Add canonical Apache-2.0 LICENSE per wellmanifest/license (resolves #22)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P3",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-017/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/manifest.json",
+    "LICENSE"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4b514d7037914e65b07d2c9f158ad0e6109fdf67",
+    "targetBranch": "main",
+    "outcome": "Add canonical Apache-2.0 LICENSE per wellmanifest/license for this public standard repository and register LICENSE in governance workstream ownedPaths, resolving #22.",
+    "nonGoals": [
+      "No schema, DSL, or runtime behavior changes."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Install the canonical Apache-2.0 template from wellmanifest/license/templates/APACHE_2.0.txt as root LICENSE and include LICENSE under governance.ownedPaths in .governance/manifest.json.",
+      "components": [
+        {
+          "name": "repository-license-metadata",
+          "paths": [
+            "LICENSE",
+            ".governance/manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove LICENSE and revert the single ownedPaths entry in .governance/manifest.json."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --actor ci"
+        ],
+        "evidence": "CI governance gate passes with 0 errors and root LICENSE matches wellmanifest/license/templates/APACHE_2.0.txt."
+      }
+    ]
+  }
+}
