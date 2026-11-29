@@ -23,5 +23,60 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8f19c0cddfe854e5ed64eea3b851830ed50418b5",
+    "targetBranch": "main",
+    "outcome": "Extend wellmanifest.deployment/v1 with an optional automation policy block for autoupdate/autodeployment, add valid/invalid canary cases, document rules in docs/DEPLOYMENT.md, and refresh dsl-manifest.json digests.",
+    "nonGoals": [
+      "No breaking changes to existing required fields in wellmanifest.deployment/v1.",
+      "No production deployment or executor code changes."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add an optional automation block to schemas/deployment.schema.json enforcing Validator attestation and rollback guards for auto-update-pull and auto-deploy-push modes, backed by schemas/automation.cases.json canaries and updated dsl-manifest.json digests.",
+      "components": [
+        {
+          "name": "deployment-automation-schema",
+          "paths": [
+            "schemas/deployment.schema.json",
+            "schemas/automation.cases.json",
+            "docs/DEPLOYMENT.md",
+            "dsl-manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Added optional top-level automation property to wellmanifest.deployment/v1 schema."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the optional automation schema block, canary cases, guide section, and dsl-manifest.json digests together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 .governance/render_dsl_manifest.py --check",
+          "python3 .governance/test_dsl_projection.py",
+          "./project/governance-check.sh --actor ci"
+        ],
+        "evidence": "All Draft 2020-12 valid/invalid automation canaries, DSL manifest projection checks, and CI governance gate pass with 0 errors."
+      }
+    ]
+  }
 }
