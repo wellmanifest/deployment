@@ -333,3 +333,28 @@ alongside `deployment.schema.json`:
 - [`schemas/update-status.schema.json`](../schemas/update-status.schema.json)
   (`wellmanifest.update-status/v1`) — credential-free operator status projection
   mapping typed failure codes to actionable recovery instructions.
+
+## Optional Automation Policy (Autoupdate & Autodeployment)
+
+Repositories adopting `wellmanifest.deployment/v1` may declare an optional
+`automation` block inside `deployment.json` to make autoupdate and
+autodeployment explicit, auditable, and bounded instead of ad-hoc host timers:
+
+- `mode`: `manual` | `auto-update-pull` (hosts pull verified releases) |
+  `auto-deploy-push` (a controller pushes verified releases).
+- `trigger`: `manual` | `validator-merge-receipt` | `schedule` (requires
+  `scheduleSeconds` between `60` and `86400`).
+- `requireValidatorAttestation`: MUST be `true` whenever `mode` is
+  `auto-update-pull` or `auto-deploy-push`. A raw `git push` never grants
+  deployment authority; activation requires an independent
+  `wellmanifest/validation-attestation` / `wellmanifest/merge` receipt.
+- `fleetTargets`: explicit heterogeneous runtime bindings (`systemd`,
+  `docker-compose`, `plesk`, `edge-slot`, `kubernetes`) and `driftPolicy`
+  (`alert` | `reconcile`).
+- `guards`: host safety fences (`maxLoadRatio`, `minFreeDiskBytes`, and
+  `rollbackOnHealthFail: true`) so automated rollouts defer under CPU/disk
+  exhaustion and roll back automatically on failed post-activation verification.
+- Hardware/MCU firmware flashing remains strictly separated under
+  `wellmanifest/semver` (`SEMVER-018`) and `schemas/firmware-flash-policy.schema.json`.
+- Canary examples for multi-node fleets are maintained in
+  [`schemas/automation.cases.json`](../schemas/automation.cases.json).

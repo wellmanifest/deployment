@@ -1,0 +1,276 @@
+{
+  "schema": "wellmanifest.deployment-automation-canaries/v1",
+  "schemaPath": "schemas/deployment.schema.json",
+  "valid": [
+    {
+      "$schema": "https://wellmanifest.dev/schemas/deployment/v1",
+      "schema": "wellmanifest.deployment/v1",
+      "id": "heyasa-workstation-and-kiosk-autoupdate",
+      "version": "0.7.14",
+      "description": "HeyAsa hub + spoke pull autoupdate gated by independent Validator merge receipts.",
+      "environment": "production",
+      "source": {
+        "ref": "heyasa-main",
+        "repository": "https://github.com/heyasa/heyasa",
+        "revision": "9584d6e2dc111111111111111111111111111111",
+        "artifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "entrypoint": "heyasa/cli.py"
+      },
+      "target": {
+        "bindingRef": "fleet:heyasa-mesh",
+        "bindingDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "strategy": {
+        "type": "atomic",
+        "releaseMode": "immutable-release",
+        "minimumHealthySeconds": 30,
+        "maxUnavailablePercent": 0,
+        "onFailure": "rollback"
+      },
+      "preflight": {
+        "requiredChecks": ["binding-current", "source-exact", "validator-receipt"],
+        "digitalTwin": {
+          "required": false,
+          "networkAccess": "none",
+          "productionCredentials": "forbidden",
+          "writableScope": "isolated-runtime-only"
+        },
+        "dryRunRequired": true,
+        "planHashAlgorithm": "sha256",
+        "failClosed": true
+      },
+      "authority": {
+        "mode": "external-grant",
+        "issuerRef": "ifuri-validator-agent",
+        "bindExactPlanHash": true,
+        "invalidateOnInputChange": true,
+        "singleUse": true
+      },
+      "apply": {
+        "executor": {
+          "adapter": "systemd-slot-updater",
+          "capabilities": ["atomic-slot", "health-verify", "release-rollback"]
+        },
+        "idempotencyRequired": true,
+        "timeoutSeconds": 600,
+        "maxAttempts": 2
+      },
+      "verify": {
+        "activation": [
+          {"id": "active-revision", "endpointRef": "binding:active-runtime", "assertion": "active-source-revision-match"},
+          {"id": "active-entrypoint", "endpointRef": "binding:active-runtime", "assertion": "active-entrypoint-match"},
+          {"id": "health-smoke", "endpointRef": "binding:origin", "assertion": "contract-smoke"}
+        ],
+        "origin": [
+          {"id": "origin-health", "endpointRef": "binding:origin", "assertion": "healthy"}
+        ],
+        "public": [
+          {"id": "mesh-health", "endpointRef": "binding:public", "assertion": "healthy"}
+        ],
+        "content": {
+          "mode": "sha256",
+          "entrypointFromSource": true,
+          "requireSourceDigestMatch": true
+        },
+        "httpStatusOnlySufficient": false,
+        "timeoutSeconds": 120,
+        "onFailure": "applied_unverified"
+      },
+      "rollback": {
+        "contentMode": "activate-previous-release",
+        "automatic": true,
+        "triggers": ["apply_failed", "origin_verify_failed", "public_verify_failed"],
+        "verifyAfter": true,
+        "maxAttempts": 2,
+        "onFailure": "needs_human",
+        "dnsBoundary": "human-only"
+      },
+      "secrets": {
+        "resolution": "executor-vault",
+        "valuesForbidden": true,
+        "references": []
+      },
+      "receipt": {
+        "schema": "wellmanifest.deployment-receipt/v1",
+        "required": true,
+        "inputHashRequired": true,
+        "secretsRedacted": true,
+        "allowedOutcomes": ["verified", "denied", "preflight_failed", "applied_unverified", "rolled_back", "rollback_failed", "needs_human"]
+      },
+      "automation": {
+        "mode": "auto-update-pull",
+        "trigger": "validator-merge-receipt",
+        "requireValidatorAttestation": true,
+        "driftPolicy": "reconcile",
+        "fleetTargets": [
+          {"nodeRef": "nvidia-212", "runtime": "systemd", "bindingRef": "binding:nvidia-heyasa"},
+          {"nodeRef": "willmos-70", "runtime": "edge-slot", "bindingRef": "binding:willmos-heyasa-lab"}
+        ],
+        "guards": {
+          "maxLoadRatio": 2.0,
+          "minFreeDiskBytes": 2147483648,
+          "rollbackOnHealthFail": true
+        }
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/deployment/v1",
+      "schema": "wellmanifest.deployment/v1",
+      "id": "oqllm-proxy-3node-fleet",
+      "version": "0.8.2",
+      "description": "OQLLM Proxy 3-node mesh autoupdate across nvidia, willmos-70, and Jetson Orin .13.",
+      "environment": "production",
+      "source": {
+        "ref": "oqllm-proxy-main",
+        "repository": "https://github.com/oqllm/proxy",
+        "revision": "067d9f76dae3a6bc513d710ab954a0360b2f0ad6",
+        "artifactDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "entrypoint": "src/oqllm_proxy/server.py"
+      },
+      "target": {
+        "bindingRef": "fleet:oqllm-3node",
+        "bindingDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "strategy": {
+        "type": "rolling",
+        "releaseMode": "immutable-release",
+        "minimumHealthySeconds": 20,
+        "maxUnavailablePercent": 34,
+        "onFailure": "rollback"
+      },
+      "preflight": {
+        "requiredChecks": ["binding-current", "source-exact", "validator-receipt"],
+        "digitalTwin": {
+          "required": false,
+          "networkAccess": "none",
+          "productionCredentials": "forbidden",
+          "writableScope": "isolated-runtime-only"
+        },
+        "dryRunRequired": true,
+        "planHashAlgorithm": "sha256",
+        "failClosed": true
+      },
+      "authority": {
+        "mode": "external-grant",
+        "issuerRef": "ifuri-validator-agent",
+        "bindExactPlanHash": true,
+        "invalidateOnInputChange": true,
+        "singleUse": true
+      },
+      "apply": {
+        "executor": {
+          "adapter": "oqllm-fleet-updater",
+          "capabilities": ["immutable-release-cache", "health-verify", "release-rollback"]
+        },
+        "idempotencyRequired": true,
+        "timeoutSeconds": 600,
+        "maxAttempts": 2
+      },
+      "verify": {
+        "activation": [
+          {"id": "active-revision", "endpointRef": "binding:active-runtime", "assertion": "active-source-revision-match"},
+          {"id": "active-entrypoint", "endpointRef": "binding:active-runtime", "assertion": "active-entrypoint-match"},
+          {"id": "messages-smoke", "endpointRef": "binding:origin", "assertion": "contract-smoke"}
+        ],
+        "origin": [
+          {"id": "origin-health", "endpointRef": "binding:origin", "assertion": "healthy"}
+        ],
+        "public": [
+          {"id": "fleet-health", "endpointRef": "binding:public", "assertion": "healthy"}
+        ],
+        "content": {
+          "mode": "sha256",
+          "entrypointFromSource": true,
+          "requireSourceDigestMatch": true
+        },
+        "httpStatusOnlySufficient": false,
+        "timeoutSeconds": 120,
+        "onFailure": "applied_unverified"
+      },
+      "rollback": {
+        "contentMode": "activate-previous-release",
+        "automatic": true,
+        "triggers": ["apply_failed", "origin_verify_failed", "public_verify_failed"],
+        "verifyAfter": true,
+        "maxAttempts": 2,
+        "onFailure": "needs_human",
+        "dnsBoundary": "human-only"
+      },
+      "secrets": {
+        "resolution": "executor-vault",
+        "valuesForbidden": true,
+        "references": []
+      },
+      "receipt": {
+        "schema": "wellmanifest.deployment-receipt/v1",
+        "required": true,
+        "inputHashRequired": true,
+        "secretsRedacted": true,
+        "allowedOutcomes": ["verified", "denied", "preflight_failed", "applied_unverified", "rolled_back", "rollback_failed", "needs_human"]
+      },
+      "automation": {
+        "mode": "auto-update-pull",
+        "trigger": "schedule",
+        "scheduleSeconds": 300,
+        "requireValidatorAttestation": true,
+        "driftPolicy": "reconcile",
+        "fleetTargets": [
+          {"nodeRef": "nvidia-212", "runtime": "systemd", "bindingRef": "binding:oqllm-nvidia"},
+          {"nodeRef": "willmos-70", "runtime": "systemd", "bindingRef": "binding:oqllm-mini"},
+          {"nodeRef": "orin-13", "runtime": "systemd", "bindingRef": "binding:oqllm-orin"}
+        ],
+        "guards": {
+          "maxLoadRatio": 2.0,
+          "minFreeDiskBytes": 1073741824,
+          "rollbackOnHealthFail": true
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "reason": "auto-deploy-push without Validator attestation must fail",
+      "automation": {
+        "mode": "auto-deploy-push",
+        "trigger": "validator-merge-receipt",
+        "requireValidatorAttestation": false,
+        "driftPolicy": "reconcile",
+        "fleetTargets": [{"nodeRef": "nvidia-212", "runtime": "docker-compose", "bindingRef": "binding:shs"}],
+        "guards": {"maxLoadRatio": 2.0, "minFreeDiskBytes": 1073741824, "rollbackOnHealthFail": true}
+      }
+    },
+    {
+      "reason": "auto-update-pull with manual trigger must fail",
+      "automation": {
+        "mode": "auto-update-pull",
+        "trigger": "manual",
+        "requireValidatorAttestation": true,
+        "driftPolicy": "reconcile",
+        "fleetTargets": [{"nodeRef": "nvidia-212", "runtime": "systemd", "bindingRef": "binding:heyasa"}],
+        "guards": {"maxLoadRatio": 2.0, "minFreeDiskBytes": 1073741824, "rollbackOnHealthFail": true}
+      }
+    },
+    {
+      "reason": "schedule trigger without scheduleSeconds must fail",
+      "automation": {
+        "mode": "auto-update-pull",
+        "trigger": "schedule",
+        "requireValidatorAttestation": true,
+        "driftPolicy": "reconcile",
+        "fleetTargets": [{"nodeRef": "mesh-plesk", "runtime": "plesk", "bindingRef": "binding:mesh-heyasa-com"}],
+        "guards": {"maxLoadRatio": 2.0, "minFreeDiskBytes": 1073741824, "rollbackOnHealthFail": true}
+      }
+    },
+    {
+      "reason": "guards.rollbackOnHealthFail=false must fail",
+      "automation": {
+        "mode": "auto-deploy-push",
+        "trigger": "validator-merge-receipt",
+        "requireValidatorAttestation": true,
+        "driftPolicy": "alert",
+        "fleetTargets": [{"nodeRef": "nvidia-212", "runtime": "docker-compose", "bindingRef": "binding:twinpilot"}],
+        "guards": {"maxLoadRatio": 2.0, "minFreeDiskBytes": 1073741824, "rollbackOnHealthFail": false}
+      }
+    }
+  ]
+}
