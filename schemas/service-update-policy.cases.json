@@ -1,0 +1,725 @@
+{
+  "schema": "wellmanifest.service-update-policy-canaries/v1",
+  "schemaPath": "schemas/service-update-policy.schema.json",
+  "valid": [
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "subactor.supervisor",
+      "packageRef": "pkg:subactor-supervisor",
+      "description": "Single immutable-symlink systemd service promoted by reconciler timer.",
+      "repository": "https://github.com/subactor/supervisor",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "reconciler-timer",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true,
+        "pollIntervalSeconds": 180
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {
+            "id": "supervisor-daemon",
+            "kind": "systemd-service",
+            "role": "primary",
+            "order": 1,
+            "runtimeUnitRef": "unit:subactor-supervisor",
+            "mustWaitHealthy": true
+          }
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote-supervisor-release",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {
+          "requireActiveRevisionMatch": true,
+          "requireHealthProbe": true,
+          "timeoutSeconds": 60
+        }
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift", "post_restart_verify_failed"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "heyasa.shs-coupled-runtime",
+      "packageRef": "pkg:self-healing-sandboxes",
+      "description": "Coupled docker-compose router and host systemd worker atomic group with dependent pins.",
+      "repository": "https://github.com/heyasa/self-healing-sandboxes",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-slot",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "coupled-atomic-group",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {
+            "id": "shs-router-container",
+            "kind": "docker-compose-service",
+            "role": "primary",
+            "order": 1,
+            "runtimeUnitRef": "compose:shs-router",
+            "mustWaitHealthy": true
+          },
+          {
+            "id": "shs-repo-worker",
+            "kind": "systemd-service",
+            "role": "peer",
+            "order": 2,
+            "runtimeUnitRef": "unit:shs-repo-worker",
+            "mustWaitHealthy": true
+          }
+        ]
+      },
+      "dependentPins": [
+        {
+          "id": "fair-executor-container-pin",
+          "pinKind": "container-id-for-image-digest",
+          "targetRef": "env:onedev-heyasa-ci-lane",
+          "preserveInvariants": ["image-digest-match", "network-none", "file-mode-0600"],
+          "atomicWriteRequired": true,
+          "dryRunBeforeInstall": true
+        },
+        {
+          "id": "domains-qualification-pin",
+          "pinKind": "qualification-profile-head",
+          "targetRef": "profile:maskservice-domains",
+          "preserveInvariants": ["validator-attested-sdk", "dry-run-suite-pass"],
+          "atomicWriteRequired": true,
+          "dryRunBeforeInstall": true
+        }
+      ],
+      "promotion": {
+        "entrypointRef": "bin:shs-promote-group",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "compose-recreate-preserving",
+        "postRestartVerify": {
+          "requireActiveRevisionMatch": true,
+          "requireHealthProbe": true,
+          "timeoutSeconds": 1800
+        }
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift", "pin_stale", "partial_group_activation"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "maskservice.domains-qualification",
+      "packageRef": "pkg:maskservice-domains",
+      "description": "Immutable release triggered via systemd.path on an atomic post-smoke marker.",
+      "repository": "https://github.com/maskservice/domains",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "qualification-profile",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "verified-marker-path",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true,
+        "markerPathRef": "marker:domains-current-sha"
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": false,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {
+            "id": "domains-telemetry-test",
+            "kind": "qualification-profile",
+            "role": "primary",
+            "order": 1,
+            "runtimeUnitRef": "unit:maskservice-domains-telemetry-test",
+            "mustWaitHealthy": true
+          }
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:refresh-domains-qualification",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "oneshot-verify",
+        "postRestartVerify": {
+          "requireActiveRevisionMatch": true,
+          "requireHealthProbe": true,
+          "timeoutSeconds": 120
+        }
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.mutable-checkout",
+      "packageRef": "pkg:example",
+      "description": "Reason: mutableCheckoutExecutionForbidden=false must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": false,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.raw-git-hook",
+      "packageRef": "pkg:example",
+      "description": "Reason: rawGitHookRestartForbidden=false must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": false
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.unattested-trigger",
+      "packageRef": "pkg:example",
+      "description": "Reason: requireSourceAttestation=false must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": false,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.timer-missing-interval",
+      "packageRef": "pkg:example",
+      "description": "Reason: reconciler-timer without pollIntervalSeconds must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "reconciler-timer",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.marker-missing-ref",
+      "packageRef": "pkg:example",
+      "description": "Reason: verified-marker-path without markerPathRef must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "verified-marker-path",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.coupled-no-contract-version",
+      "packageRef": "pkg:example",
+      "description": "Reason: coupled-atomic-group with contractVersionRequired=false must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-slot",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "coupled-atomic-group",
+        "contractVersionRequired": false,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "router", "kind": "docker-compose-service", "role": "primary", "order": 1, "runtimeUnitRef": "compose:router", "mustWaitHealthy": true},
+          {"id": "worker", "kind": "systemd-service", "role": "peer", "order": 2, "runtimeUnitRef": "unit:worker", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "compose-recreate-preserving",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 120}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.coupled-single-component",
+      "packageRef": "pkg:example",
+      "description": "Reason: coupled-atomic-group with fewer than 2 components must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-slot",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "coupled-atomic-group",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "router", "kind": "docker-compose-service", "role": "primary", "order": 1, "runtimeUnitRef": "compose:router", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "compose-recreate-preserving",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 120}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.silent-mismatch",
+      "packageRef": "pkg:example",
+      "description": "Reason: mismatchBehavior=silent-ignore instead of fail-loud-and-report must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "silent-ignore",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.pin-no-dry-run",
+      "packageRef": "pkg:example",
+      "description": "Reason: dependentPins[].dryRunBeforeInstall=false must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "qualification-profile",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "qualification-profile", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "dependentPins": [
+        {
+          "id": "profile-pin",
+          "pinKind": "qualification-profile-head",
+          "targetRef": "profile:domains",
+          "preserveInvariants": ["dry-run-suite-pass"],
+          "atomicWriteRequired": true,
+          "dryRunBeforeInstall": false
+        }
+      ],
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "oneshot-verify",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.shared-events-sink",
+      "packageRef": "pkg:example",
+      "description": "Reason: telemetry.isolatedEventSinkRequired=false must fail.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": false,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    },
+    {
+      "$schema": "https://wellmanifest.dev/schemas/service-update-policy/v1",
+      "schema": "wellmanifest.service-update-policy/v1",
+      "serviceId": "invalid.extra-property",
+      "packageRef": "pkg:example",
+      "description": "Reason: forbidden extra property rawShellCommand must fail closed.",
+      "repository": "https://github.com/example/service",
+      "targetBranch": "main",
+      "rawShellCommand": "git pull && systemctl --user restart svc",
+      "releaseBoundary": {
+        "mode": "immutable-symlink",
+        "mutableCheckoutExecutionForbidden": true,
+        "rawGitHookRestartForbidden": true
+      },
+      "trigger": {
+        "mechanism": "validator-merge-receipt",
+        "requireSourceAttestation": true,
+        "singleflightLockRequired": true
+      },
+      "releaseGroup": {
+        "coupling": "single-unit",
+        "contractVersionRequired": true,
+        "mismatchBehavior": "fail-loud-and-report",
+        "partialActivationPolicy": "abort-and-rollback",
+        "components": [
+          {"id": "svc", "kind": "systemd-service", "role": "primary", "order": 1, "runtimeUnitRef": "unit:svc", "mustWaitHealthy": true}
+        ]
+      },
+      "promotion": {
+        "entrypointRef": "bin:promote",
+        "preActivationSmokeRequired": true,
+        "retainRollbackArtifact": true,
+        "restartMethod": "systemd-restart",
+        "postRestartVerify": {"requireActiveRevisionMatch": true, "requireHealthProbe": true, "timeoutSeconds": 60}
+      },
+      "rollback": {
+        "automaticOnVerifyFailure": true,
+        "restorePreviousRelease": true,
+        "verifyRestoredState": true,
+        "onRollbackFailure": "needs_human"
+      },
+      "telemetry": {
+        "emitUrtlogReceipt": true,
+        "isolatedEventSinkRequired": true,
+        "mismatchDiagnosticCodes": ["release_mismatch", "revision_drift"]
+      }
+    }
+  ]
+}

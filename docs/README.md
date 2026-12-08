@@ -1,6 +1,15 @@
 # Deployment contracts
 
 - [Deployment DSL](DEPLOYMENT.md) — executor-neutral deployment contract.
+- [Service Update Policy](SERVICE_UPDATE.md) — normative companion specification
+  (`wellmanifest.service-update-policy/v1`) for updating and restarting services
+  safely after package code changes.
+- [Service update schema](../schemas/service-update-policy.schema.json) —
+  Draft 2020-12 rules for immutable release boundaries, coupled atomic groups,
+  verified pin refresh, post-restart revision attestation, and isolated URTLog sinks.
+- [Service update canaries](../schemas/service-update-policy.cases.json) — valid
+  and invalid policy examples covering `reconciler-timer`, `coupled-atomic-group`,
+  and `verified-marker-path`.
 - [Firmware flash backup policy](firmware-flash-policy.json) — canonical rules:
   development flashing forbids device backups; production requires verified
   recovery before any write. Unknown target lifecycle is rejected.

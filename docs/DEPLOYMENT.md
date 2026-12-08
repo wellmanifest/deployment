@@ -358,3 +358,14 @@ autodeployment explicit, auditable, and bounded instead of ad-hoc host timers:
   `wellmanifest/semver` (`SEMVER-018`) and `schemas/firmware-flash-policy.schema.json`.
 - Canary examples for multi-node fleets are maintained in
   [`schemas/automation.cases.json`](../schemas/automation.cases.json).
+
+### Service Update & Restart Companion (`wellmanifest.service-update-policy/v1`)
+
+To prevent split-brain between integrated package code changes and live host or
+container services (including stale container/qualification pins and shared
+journal corruption), services auto-updated or restarted from repository updates
+SHOULD declare a companion policy conforming to
+[`schemas/service-update-policy.schema.json`](../schemas/service-update-policy.schema.json)
+and the normative rules in [`SERVICE_UPDATE.md`](SERVICE_UPDATE.md). Canary valid
+and invalid fixtures are maintained in
+[`schemas/service-update-policy.cases.json`](../schemas/service-update-policy.cases.json).

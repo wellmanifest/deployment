@@ -40,7 +40,10 @@
     "schemas/attempt-singleflight.schema.json",
     "schemas/update-status.schema.json",
     "schemas/slotkit.cases.json",
-    "schemas/automation.cases.json"
+    "schemas/automation.cases.json",
+    "schemas/service-update-policy.schema.json",
+    "schemas/service-update-policy.cases.json",
+    "docs/SERVICE_UPDATE.md"
   ],
   "artifacts": [
     {
@@ -61,7 +64,7 @@
     {
       "path": "docs/DEPLOYMENT.md",
       "role": "documentation",
-      "digest": "sha256:8d2a8ed7e77a672cd011e1d9ed68b13447d3bed4fa8cd7b5b8cb0cd5c584b712"
+      "digest": "sha256:648de7fdd2e9ac6823eeb73bfbf6cfb1e416367cb2353bae21b771abf52a5f47"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -102,6 +105,21 @@
       "path": "schemas/automation.cases.json",
       "role": "example",
       "digest": "sha256:bdbe24c409f6ea79bd0b9837aa20e8321ad32164c4d763f5830889f0985473b3"
+    },
+    {
+      "path": "schemas/service-update-policy.schema.json",
+      "role": "schema",
+      "digest": "sha256:5cd81d4d5d88c7fa3867333a6f6646b82abea7a9870bf4b0f817c7d8a6292932"
+    },
+    {
+      "path": "schemas/service-update-policy.cases.json",
+      "role": "example",
+      "digest": "sha256:8e234f8d49a8f93fc7dff0eeae7b1d7049a42038ea2943336b64d7f495142634"
+    },
+    {
+      "path": "docs/SERVICE_UPDATE.md",
+      "role": "documentation",
+      "digest": "sha256:41a9496d0173d2d8134d9dc4ee25b7ef65b5ed0491f2f289d4aa0dc0af5bec93"
     }
   ],
   "namespaces": [

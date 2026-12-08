@@ -1,0 +1,113 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Add service-update-policy standard for safe service activation after package code changes",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/DEPLOYMENT.md",
+    "docs/README.md",
+    "docs/SERVICE_UPDATE.md",
+    "dsl-manifest.json",
+    "schemas/service-update-policy.cases.json",
+    "schemas/service-update-policy.schema.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "dff3b6ec89da0052f08168a31cc56ddb9aca7061",
+    "targetBranch": "main",
+    "outcome": "Extend wellmanifest/deployment with the normative wellmanifest.service-update-policy/v1 companion schema, valid/invalid canary cases, normative SERVICE_UPDATE.md guide, links in DEPLOYMENT.md and docs/README.md, and updated dsl-manifest.json digests.",
+    "nonGoals": [
+      "No breaking changes to wellmanifest.deployment/v1.",
+      "No host systemd/docker daemon mutations or production deployments in this repository."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add companion Draft 2020-12 schema schemas/service-update-policy.schema.json, valid/invalid cases in schemas/service-update-policy.cases.json, normative docs/SERVICE_UPDATE.md integrated into docs/DEPLOYMENT.md and docs/README.md, and update dsl-manifest.json ownedPaths and sha256 artifact digests.",
+      "components": [
+        {
+          "name": "service-update-policy-schema",
+          "paths": [
+            "schemas/service-update-policy.schema.json",
+            "schemas/service-update-policy.cases.json",
+            "dsl-manifest.json"
+          ]
+        },
+        {
+          "name": "service-update-policy-docs",
+          "paths": [
+            "docs/SERVICE_UPDATE.md",
+            "docs/DEPLOYMENT.md",
+            "docs/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Added companion schema wellmanifest.service-update-policy/v1 (schemas/service-update-policy.schema.json) and documentation docs/SERVICE_UPDATE.md."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the companion schema, canary fixtures, documentation files, links, and dsl-manifest.json entries together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -c 'import json; from pathlib import Path; from jsonschema import Draft202012Validator; s=json.loads(Path(\"schemas/service-update-policy.schema.json\").read_text()); Draft202012Validator.check_schema(s); v=Draft202012Validator(s); [v.validate(e) for e in s[\"examples\"]]'"
+        ],
+        "evidence": "Draft 2020-12 schema check and embedded examples validate cleanly."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -c 'import json; from pathlib import Path; from jsonschema import Draft202012Validator, ValidationError; s=json.loads(Path(\"schemas/service-update-policy.schema.json\").read_text()); v=Draft202012Validator(s); c=json.loads(Path(\"schemas/service-update-policy.cases.json\").read_text()); [v.validate(x) for x in c[\"valid\"]]; assert all(not v.is_valid(x) for x in c[\"invalid\"])'"
+        ],
+        "evidence": "All valid canaries pass and all invalid canaries fail closed."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python3 .governance/render_dsl_manifest.py --check",
+          "python3 .governance/test_dsl_projection.py"
+        ],
+        "evidence": "Documentation artifacts and DSL manifest projection remain aligned."
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "./project/governance-check.sh --actor agent",
+          "docker build -t wellmanifest-deployment-ci-ticket019 . && docker run --rm --network none wellmanifest-deployment-ci-ticket019",
+          "wellman check"
+        ],
+        "evidence": "Governance check, networkless Docker DSL conformance, and wellman standards check pass with 0 errors."
+      }
+    ]
+  }
+}
