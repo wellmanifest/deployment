@@ -1,6 +1,9 @@
 # Deployment contracts
 
 - [Deployment DSL](DEPLOYMENT.md) — executor-neutral deployment contract.
+- [SSH Transport & Host Filesystem Permissions](SSH_AND_HOST_PERMISSIONS.md) —
+  CI-gated `LLM + cotutorial` SSH orchestration (no direct `LLM + ssh`) and
+  least-privilege host filesystem ownership invariants.
 - [Service Update Policy](SERVICE_UPDATE.md) — normative companion specification
   (`wellmanifest.service-update-policy/v1`) for updating and restarting services
   safely after package code changes.
