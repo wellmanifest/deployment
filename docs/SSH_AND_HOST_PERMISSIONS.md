@@ -63,3 +63,22 @@ breach warnings (`plesk repair fs` `[ERROR]` / `[INFO]`):
 - **Fail closed on repair & reconfiguration:** Never mask `plesk repair` or
   `httpdmng` / `nginx-config -t` failures with `|| true`. Verify clean check
   output before reloading `apache2` and `nginx`.
+
+## 3. Automated Probe & Fail2Ban Self-Lockout Guardrails (`deploy-probe-origin-circuit-breaker`)
+
+Passive multi-domain verification and security probes sharing a single
+underlying Plesk or reverse-proxy origin IP MUST NOT exhaust WAF/ModSecurity or
+Fail2Ban jails and lock out the operator workstation:
+
+- **Throttle per resolved origin IP (`<= 1.0 QPS` default):** Rate-limit HTTP
+  and dotfile probes by resolved origin IP rather than hostname alone so 100+
+  vhosts on one server never multiply burst concurrency.
+- **Enforce `OriginCircuitBreaker`:** Immediately trip and halt remaining
+  probes against an origin after consecutive `Connection refused` (`Errno 111`)
+  errors (`>= 2`) or repeated WAF `HTTP 403`/`429` rejections (`>= 5`), raising
+  a `PT-WAF-001` alert instead of continuing through the target list.
+- **Avoid unauthorized dotfile fuzzing on WAF-protected origins:** Use
+  WAF-safe passive mode (`--skip-sensitive-paths`) unless dotfile testing is
+  explicitly scoped, and recover cleanly via `fixplesk rescue triage` +
+  `fixplesk rescue unban` from KVM/console before resuming orchestrated
+  `cotutorial` runs.

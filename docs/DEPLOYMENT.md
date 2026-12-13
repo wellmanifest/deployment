@@ -141,6 +141,14 @@ schema includes canonical atomic and canary examples.
   and ingress limits fail-closed (never `|| true`).
   See [`SSH_AND_HOST_PERMISSIONS.md`](SSH_AND_HOST_PERMISSIONS.md).
 
+`deploy-probe-origin-circuit-breaker`
+: Multi-domain verification and passive security probes against shared origin
+  IPs MUST rate-limit per resolved origin IP (`<= 1.0 QPS` default), trip an
+  `OriginCircuitBreaker` on repeated `Connection refused` or `HTTP 403`/`429`
+  responses, avoid unapproved dotfile probes (`--skip-sensitive-paths`) on WAF
+  origins, and surface `PT-WAF-001` alerts instead of triggering Fail2Ban SSH
+  lockouts. See [`SSH_AND_HOST_PERMISSIONS.md`](SSH_AND_HOST_PERMISSIONS.md).
+
 ## Inputs
 
 A conforming definition supplies:

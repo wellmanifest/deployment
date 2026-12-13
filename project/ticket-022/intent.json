@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-022",
+  "summary": "Standardize origin-IP probe rate limiting and Fail2Ban circuit-breaker guardrails",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-022/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/DEPLOYMENT.md",
+    "docs/SSH_AND_HOST_PERMISSIONS.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9bdcb7a519e2ba2ab6dbc0e01644e0387f7f66e8",
+    "targetBranch": "main",
+    "outcome": "Document origin-IP probe rate limiting and Fail2Ban circuit-breaker guardrails (deploy-probe-origin-circuit-breaker) in docs/SSH_AND_HOST_PERMISSIONS.md and docs/DEPLOYMENT.md.",
+    "nonGoals": [
+      "No breaking changes to schemas/deployment.schema.json.",
+      "No production host SSH or Fail2Ban changes from this repository."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add Section 3 (deploy-probe-origin-circuit-breaker) to docs/SSH_AND_HOST_PERMISSIONS.md and reference it in docs/DEPLOYMENT.md.",
+      "components": [
+        {
+          "name": "deployment-probe-circuit-breaker-docs",
+          "paths": [
+            "docs/DEPLOYMENT.md",
+            "docs/SSH_AND_HOST_PERMISSIONS.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the docs/SSH_AND_HOST_PERMISSIONS.md and docs/DEPLOYMENT.md additions."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --infer-ticket-base",
+          "wellman check"
+        ],
+        "evidence": "Governance check and Wellman standards check pass after adding deploy-probe-origin-circuit-breaker guardrails."
+      }
+    ]
+  }
+}
