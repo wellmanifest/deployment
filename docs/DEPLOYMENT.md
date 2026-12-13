@@ -123,6 +123,24 @@ schema includes canonical atomic and canary examples.
   rolling container rebuild, post-deployment live synthetic E2E verification, and
   automated rollback on failure with fail-closed urirun-mail notification.
 
+`deploy-ssh-orchestrated-not-direct-llm`
+: Coding and operational LLMs MUST NOT open ad-hoc direct `ssh`/`scp`/`rsync`
+  sessions against production hosts. All remote host inspection and mutation
+  MUST flow through an auditable orchestrator (`LLM + cotutorial`) gated by a
+  `uritime.contract-mandate/v1` contract, independent approval (`tmrcpt1.` /
+  `dec_<16hex>`), an ephemeral `OperationLease`, and hardened SSH transport
+  options (`BatchMode=yes`, `IdentitiesOnly=yes`, `StrictHostKeyChecking=yes` or
+  `accept-new`, `ForwardAgent=no`, `PermitLocalCommand=no`).
+  See [`SSH_AND_HOST_PERMISSIONS.md`](SSH_AND_HOST_PERMISSIONS.md).
+
+`deploy-fs-ownership-least-privilege`
+: Executors MUST NOT sync files across UID namespaces with `rsync -a`/`-o`/`-g`/`-p`,
+  apply world-writable (`0777`/`0666`/`o+w`) or owner-unreadable permissions,
+  write `chown root`/`www-data` into tenant docroots (`/var/www/vhosts/`), or
+  place container bind-mounts inside virtual host webroots. Verify filesystem
+  and ingress limits fail-closed (never `|| true`).
+  See [`SSH_AND_HOST_PERMISSIONS.md`](SSH_AND_HOST_PERMISSIONS.md).
+
 ## Inputs
 
 A conforming definition supplies:
