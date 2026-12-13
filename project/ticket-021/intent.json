@@ -22,5 +22,56 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "7eb2f58fdb7eda8b4e182558b0908c729d2f1d80",
+    "targetBranch": "main",
+    "outcome": "Document CI-gated SSH transport (deploy-ssh-orchestrated-not-direct-llm) and least-privilege host filesystem ownership (deploy-fs-ownership-least-privilege) in docs/SSH_AND_HOST_PERMISSIONS.md, docs/DEPLOYMENT.md, and docs/README.md.",
+    "nonGoals": [
+      "No breaking changes to schemas/deployment.schema.json.",
+      "No production host SSH or filesystem mutations from this repository."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add companion normative document docs/SSH_AND_HOST_PERMISSIONS.md and add the corresponding two core invariants to docs/DEPLOYMENT.md and link from docs/README.md.",
+      "components": [
+        {
+          "name": "deployment-ssh-and-fs-docs",
+          "paths": [
+            "docs/DEPLOYMENT.md",
+            "docs/README.md",
+            "docs/SSH_AND_HOST_PERMISSIONS.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the docs/SSH_AND_HOST_PERMISSIONS.md addition and docs/DEPLOYMENT.md + docs/README.md edits."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --infer-ticket-base",
+          "wellman check"
+        ],
+        "evidence": "Governance check and Wellman standards check pass after adding SSH transport and host FS invariants."
+      }
+    ]
+  }
 }
