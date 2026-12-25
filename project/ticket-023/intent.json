@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-023",
+  "summary": "Allow wellmanifest/dsl c9b44856 schema revision in CI",
+  "workstream": "infrastructure",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P0",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-023/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/ci.yml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ad56a732a359a96d24fe993c673c7e6230267106",
+    "targetBranch": "main",
+    "outcome": "CI schema allowlist accepts immutable wellmanifest/dsl@c9b44856168e80a0738342d0551c0f2ff64012c2 in preparation for the integration ticket updating dsl-manifest.json.",
+    "nonGoals": [
+      "Modifying dsl-manifest.json (integration workstream follow-up)",
+      "Removing existing pinned revisions 550e5f44 or b7d0595c"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add one immutable case branch for wellmanifest/dsl@c9b44856168e80a0738342d0551c0f2ff64012c2 in .github/workflows/ci.yml; existing pins continue working unchanged.",
+      "components": [
+        {
+          "name": "deployment-ci-workflow",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the single commit removing the c9b44856 case branch."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --actor agent"
+        ],
+        "evidence": "YAML parses and managed governance gate passes."
+      }
+    ]
+  }
+}
