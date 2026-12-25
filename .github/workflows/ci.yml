@@ -35,6 +35,9 @@ jobs:
             https://raw.githubusercontent.com/wellmanifest/dsl/b7d0595c95e5abbb48ebfdbdae0bc6d43c6f82f4/schemas/dsl-manifest.schema.json)
               revision=b7d0595c95e5abbb48ebfdbdae0bc6d43c6f82f4
               ;;
+            https://raw.githubusercontent.com/wellmanifest/dsl/c9b44856168e80a0738342d0551c0f2ff64012c2/schemas/dsl-manifest.schema.json)
+              revision=c9b44856168e80a0738342d0551c0f2ff64012c2
+              ;;
             *)
               echo "DSL-MANIFEST-001: unsupported immutable manifest schema '$schema'" >&2
               exit 1
