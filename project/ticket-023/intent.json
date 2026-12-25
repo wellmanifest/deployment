@@ -12,7 +12,8 @@
     "project/ticket-023/**",
     "TODO.md",
     "project/TICKETS.md",
-    ".github/workflows/ci.yml"
+    ".github/workflows/ci.yml",
+    "Dockerfile"
   ],
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
@@ -32,7 +33,7 @@
     "complexity": "S",
     "estimatedMinutes": 10,
     "budgets": {
-      "maxImplementationFiles": 1,
+      "maxImplementationFiles": 2,
       "maxAffectedComponents": 1,
       "maxPublicInterfaceChanges": 0,
       "maxRuntimeDependencies": 0
@@ -44,7 +45,8 @@
         {
           "name": "deployment-ci-workflow",
           "paths": [
-            ".github/workflows/ci.yml"
+            ".github/workflows/ci.yml",
+            "Dockerfile"
           ]
         }
       ],

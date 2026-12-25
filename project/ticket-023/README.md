@@ -11,7 +11,8 @@
 Step 1/2 of `wellmanifest/deployment/manifest-migration-01`
 (`Scope-Ecosystem-Atlas-r6.1-full`): add immutable
 `wellmanifest/dsl@c9b44856168e80a0738342d0551c0f2ff64012c2` to the
-`Resolve immutable DSL standard` allowlist in `.github/workflows/ci.yml`.
+`Resolve immutable DSL standard` allowlist in `.github/workflows/ci.yml` and
+the networkless conformance image `Dockerfile` (`sha256:ad4f3736a364a63686bd938cc0edebacbf4b929dc8f8fd96bcf2c92683cfb6fa`).
 
 Existing `550e5f44` and `b7d0595c` entries are preserved unchanged.
 A follow-up `integration` ticket will move `dsl-manifest.json` to `c9b44856`

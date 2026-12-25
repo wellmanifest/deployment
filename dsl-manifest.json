@@ -64,7 +64,7 @@
     {
       "path": "docs/DEPLOYMENT.md",
       "role": "documentation",
-      "digest": "sha256:648de7fdd2e9ac6823eeb73bfbf6cfb1e416367cb2353bae21b771abf52a5f47"
+      "digest": "sha256:c1e2fd47c9f953c337eae05dc586bf070cc13312bdd41e3e8a6b3257275c83f6"
     },
     {
       "path": "docs/ARCHITECTURE.md",
