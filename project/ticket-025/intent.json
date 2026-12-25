@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-025",
+  "summary": "Upgrade dsl-manifest to c9b44856, decisionProtocol none, and wellmanifest.com",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P0",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-025/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "dsl-manifest.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "dbe5e49b993885b53d176ae1f6561c64d012bef0",
+    "targetBranch": "main",
+    "outcome": "dsl-manifest.json validates cleanly against immutable wellmanifest/dsl@c9b44856 with decisionProtocol=none and canonical wellmanifest.com host references, closing manifest-migration-01.",
+    "nonGoals": [
+      "Modifying CI workflows or Dockerfile (already updated in PR #30)",
+      "Modifying schemas or docs files"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Move $schema, mappings[0].uri, standardsLock revision/digest, llm.decisionProtocol, and wellmanifest.com host refs together atomically now that PR #30 allows c9b44856 in CI and Dockerfile.",
+      "components": [
+        {
+          "name": "deployment-dsl-manifest",
+          "paths": [
+            "dsl-manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the single commit restoring b7d0595c schema pin without decisionProtocol."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh --actor agent"
+        ],
+        "evidence": "dsl_check validate, jsonschema Draft 2020-12, all 15 artifact digests, and governance gate pass."
+      }
+    ]
+  }
+}
