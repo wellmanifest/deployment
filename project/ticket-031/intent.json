@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-031",
+  "summary": "Drop --changed-file project/TICKETS.md in repositoryMode CI",
+  "workstream": "infrastructure",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-031/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/ci.yml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b6f09efb78b5855b70224534526993e575c341dc",
+    "targetBranch": "main",
+    "outcome": "Remove hardcoded --changed-file project/TICKETS.md in repositoryMode for both Linux and Windows jobs in .github/workflows/ci.yml so push-to-main CI runs repository-level governance validation without triggering GOV-MATERIAL-001.",
+    "nonGoals": [
+      "No changes to governance policy rules or .governance/** files.",
+      "No changes to PR range validation (--base/--head)."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Omit --changed-file project/TICKETS.md when VALIDATION_MODE is repository (Linux) and when $repositoryMode is true (Windows), matching governance_check.py repository-level validation.",
+      "components": [
+        {
+          "name": "deployment-dsl-ci-workflow",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this commit to restore the previous ci.yml arguments."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 .governance/governance_check.py --root . --manifest .governance/manifest.json --lock .governance/manifest.lock.json --stack-profiles .governance/stack-profiles.json --actor ci --no-cache",
+          "./project/governance-check.sh --infer-ticket-base --no-cache"
+        ],
+        "evidence": "Both repository-mode governance validation (without --changed-file) and ticket-range validation pass with 0 errors and 0 warnings."
+      }
+    ]
+  }
+}
