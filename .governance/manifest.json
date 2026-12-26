@@ -52,6 +52,7 @@
           "scripts/runtime.sh",
           "wellmanifest_governance.py",
           "worktree-guard.yaml",
+          "errors/**",
           ".gitattributes",
           ".github/workflows/new-project-branch-hygiene.yml",
           "deployment.json"
