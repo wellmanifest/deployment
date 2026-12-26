@@ -11,7 +11,7 @@ import tempfile
 
 OUTPUT = ".governance/dsl-manifest.json"
 SOURCE = ".governance/manifest.schema.json"
-DSL_REVISION = "b7d0595c95e5abbb48ebfdbdae0bc6d43c6f82f4"
+DSL_REVISION = "c9b44856168e80a0738342d0551c0f2ff64012c2"
 
 
 def local_path(root, name):
@@ -74,7 +74,7 @@ def project(root):
         "lifecycle": {"compatibility": "semver", "stability": "experimental",
                       "breaking": "major", "additive": "minor", "fix": "patch"},
         "semantics": {"effectModel": "declarative-policy", "unknownPolicy": "reject", "authoritySchema": None},
-        "llm": {"mode": "none", "requestSchemas": [], "responseSchemas": [],
+        "llm": {"mode": "none", "decisionProtocol": "none", "requestSchemas": [], "responseSchemas": [],
                 "naturalLanguage": "forbidden", "sourceSchema": None, "modelAuthority": "none", "strict": True},
         "documentation": {"vocabularyKind": "documents", "commandRoot": "docs",
                           "errorRoot": "docs/ERROR", "criticalRoot": "docs/CRITICAL",
