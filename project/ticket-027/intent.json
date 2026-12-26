@@ -1,0 +1,85 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-027",
+  "summary": "Declare documentation, publication and process contracts",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-027/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/docs.json",
+    ".governance/local-ci-publication.json",
+    ".governance/manifest.json",
+    ".governance/poa.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "82f922990cfa9c55324d3557270dd7063667c001",
+    "targetBranch": "main",
+    "outcome": "The repository declares its documentation standard, publication mode and verification process, and errors/** has an owning workstream.",
+    "nonGoals": [
+      "No change of .governance/manifest.lock.json or of any managed file.",
+      "standard-requirements.json follows together with the error catalog that it requires."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Publish the prepared files of ticket-020 in two steps, so that wellman check stays without errors.",
+      "components": [
+        {
+          "name": "governance-declarations",
+          "paths": [
+            ".governance/docs.json",
+            ".governance/local-ci-publication.json",
+            ".governance/poa.json",
+            ".governance/manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the single commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman check"
+        ],
+        "evidence": "0 errors."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The governance gate passes."
+      }
+    ]
+  }
+}
