@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-030",
+  "summary": "Close 17 merged tickets blocking main CI and enable idleTakeover",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-030/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/manifest.json",
+    "project/ticket-006/README.md",
+    "project/ticket-012/README.md",
+    "project/ticket-013/README.md",
+    "project/ticket-014/README.md",
+    "project/ticket-015/README.md",
+    "project/ticket-016/README.md",
+    "project/ticket-017/README.md",
+    "project/ticket-018/README.md",
+    "project/ticket-019/README.md",
+    "project/ticket-021/README.md",
+    "project/ticket-022/README.md",
+    "project/ticket-023/README.md",
+    "project/ticket-024/README.md",
+    "project/ticket-025/README.md",
+    "project/ticket-026/README.md",
+    "project/ticket-027/README.md",
+    "project/ticket-028/README.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8c2819ca296ed103c873478f712d6dd65a3d00d2",
+    "targetBranch": "main",
+    "outcome": "All 17 verified-merged tickets are marked DONE (clearing 51 GOV-WORKSTREAM-004 errors on main) and coordination.idleTakeover is enabled to prevent future POLICY_DISABLED deadlocks.",
+    "nonGoals": [
+      "Change Dockerfile, dsl-manifest.json, or any managed governance script.",
+      "Modify any linked worktree of another writer."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Update only the 17 merged ticket README statuses to DONE and add coordination.idleTakeover (enabled: true, idleMinutes: 10, leaseMinutes: 120) to .governance/manifest.json.",
+      "components": [
+        {
+          "name": "governance-manifest",
+          "paths": [
+            ".governance/manifest.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 .governance/render_dsl_manifest.py --check",
+          "python3 .governance/test_dsl_projection.py",
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "DSL projection passes, 13 projection tests pass, GOV-PASS with 0 GOV-WORKSTREAM-004 errors, wellman check 0 errors."
+      }
+    ]
+  }
+}

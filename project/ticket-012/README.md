@@ -2,7 +2,7 @@
 
 - **ID**: ticket-012
 - **Owner**: codex (session authorized by repository owner)
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: EDIT
 - **Created**: 2026-10-01
 
