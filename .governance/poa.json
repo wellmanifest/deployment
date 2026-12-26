@@ -1,0 +1,53 @@
+{
+  "schema": "poa.process/v1",
+  "process_ref": "poa://wellmanifest.deployment/process/verify-standard/v1",
+  "title": "Verify the deployment standard before its protected publication; this repository performs no deployment",
+  "owner": "service:wellmanifest-deployment",
+  "input_schema_ref": "schema://wellmanifest.deployment/standard/verify-request/v1",
+  "output_schema_ref": "schema://wellmanifest.deployment/standard/verify-receipt/v1",
+  "policy_refs": [
+    "policy://wellmanifest.deployment/governance/conformance/v1"
+  ],
+  "steps": [
+    {
+      "id": "verify_dsl_contracts",
+      "capability_ref": "capability://wellmanifest.deployment/dsl/verify/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [],
+      "requires_approval": false,
+      "timeout_seconds": 300,
+      "max_attempts": 2,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://wellmanifest.deployment/dsl/verify/v1",
+          "expectation_schema_ref": "schema://wellmanifest.deployment/dsl/verified/v1"
+        }
+      ]
+    },
+    {
+      "id": "verify_governance",
+      "capability_ref": "capability://wellmanifest.deployment/governance/verify/v1",
+      "kind": "query",
+      "effects": [
+        "read_data"
+      ],
+      "depends_on": [
+        "verify_dsl_contracts"
+      ],
+      "requires_approval": false,
+      "timeout_seconds": 300,
+      "max_attempts": 2,
+      "idempotency": "read_only",
+      "verification": [
+        {
+          "capability_ref": "capability://wellmanifest.deployment/governance/verify/v1",
+          "expectation_schema_ref": "schema://wellmanifest.deployment/standard/verify-receipt/v1"
+        }
+      ]
+    }
+  ]
+}
