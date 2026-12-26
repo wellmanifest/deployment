@@ -156,8 +156,6 @@ jobs:
             --stack-profiles .governance/stack-profiles.json --actor ci)
           if [[ "$VALIDATION_MODE" == range ]]; then
             governance_args+=(--base "$BASE_SHA" --head "$HEAD_SHA")
-          else
-            governance_args+=(--changed-file project/TICKETS.md)
           fi
           python3 .governance/governance_check.py "${governance_args[@]}"
       - name: Run networkless Docker conformance
@@ -197,7 +195,7 @@ jobs:
             $env:REF_NAME -eq $env:DEFAULT_BRANCH
           )
           if ($repositoryMode) {
-            ./project.bat --actor ci --changed-file project/TICKETS.md
+            ./project.bat --actor ci
           } else {
             $base = $env:EVENT_BASE_SHA
             if ($env:EVENT_NAME -eq 'push' -or $env:EVENT_NAME -eq 'workflow_dispatch') {
