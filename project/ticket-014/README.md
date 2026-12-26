@@ -2,7 +2,7 @@
 
 - **ID**: ticket-014
 - **Owner**: agent:antigravity (`SESSION_EXECUTION_AUTHORIZATION`)
-- **Status**: IN_PROGRESS
+- **Status**: DONE
 - **Workflow state**: EDIT
 - **Created**: 2026-11-19
 
