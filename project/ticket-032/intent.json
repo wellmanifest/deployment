@@ -20,5 +20,54 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "6821c1383939f2271a79a8abe3d02c10c11c6f1b",
+    "targetBranch": "main",
+    "outcome": "Publish versioned criterion evidence docs/evidence/r62-readback.json binding wellmanifest/deployment/manifest-migration-01#primary:a16dcf5d63b505f4 to independently reviewed PR #31 with fixture hash pinned to merge commit 20cf9ff1ccfbb6c84b2c92443e8a7004b7ce36f1.",
+    "nonGoals": [
+      "Do not grant acceptance, import, or execution authority (production_gate remains HOLD)."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add a read-only JSON evidence record matching wellmanifest.urg/criterion-evidence-record/v1alpha1.",
+      "components": [
+        {
+          "name": "criterion-evidence",
+          "paths": [
+            "docs/evidence/r62-readback.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [
+        "Add docs/evidence/r62-readback.json"
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --actor ci"
+        ],
+        "evidence": "GOV-PASS: passed (0 errors, 0 warnings)"
+      }
+    ]
+  }
 }
